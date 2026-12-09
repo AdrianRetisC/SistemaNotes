@@ -3,79 +3,380 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAGI SYSTEM // SistemaNotes v1.0</title>
+  <title>MAGI SYSTEM // TERMINAL DE CONTROL ACADÉMICO</title>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
+    :root {
+      --carbon: #4A4A4A;
+      --oscuro: #2B2B2B;
+      --negro-hud: #1c1c1e;
+      --coral: #FF8559;
+      --lavender: #D3D3FF;
+      --chantilly: #F5F3EA;
+      --topo: #B89D8A;
+      --verde-ok: #4ade80;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background-color: #2B2B2B; color: #F5F3EA; font-family: 'Consolas', monospace; line-height: 1.6; }
-    header { background-color: #4A4A4A; border-bottom: 4px solid #FF8559; padding: 16px 40px; display: flex; justify-content: space-between; align-items: center; }
-    .brand { font-size: 20px; font-weight: bold; letter-spacing: 1px; }
-    .brand span { color: #FF8559; }
-    .status { color: #D3D3FF; font-size: 13px; }
-    .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
-    .hero { background-color: #4A4A4A; border: 2px solid #B89D8A; border-top: 8px solid #FF8559; padding: 40px; margin-bottom: 32px; box-shadow: 0 15px 40px rgba(0,0,0,0.5); }
-    .tag { color: #D3D3FF; font-size: 13px; margin-bottom: 8px; }
-    h1 { font-family: 'Impact', 'Arial Narrow', sans-serif; font-size: 48px; letter-spacing: 2px; margin-bottom: 10px; }
-    .subtitle { color: #FF8559; font-size: 16px; font-weight: bold; margin-bottom: 24px; }
-    .btn-download { display: inline-block; background-color: #FF8559; color: #FFFFFF; text-decoration: none; font-weight: bold; font-size: 18px; padding: 16px 34px; border: 2px solid #F5F3EA; transition: 0.2s; }
-    .btn-download:hover { background-color: #e06b42; transform: translateY(-2px); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 32px; }
-    .card { background-color: #4A4A4A; border-left: 4px solid #FF8559; padding: 22px; }
-    .card h3 { color: #D3D3FF; margin-bottom: 10px; font-size: 16px; }
-    .card p, .card li { font-size: 13.5px; color: #F5F3EA; }
-    .card ul { padding-left: 18px; }
-    .creds { background-color: #2B2B2B; padding: 12px; margin-top: 10px; border: 1px solid #B89D8A; font-size: 13px; }
-    footer { text-align: center; padding: 24px; color: #B89D8A; font-size: 13px; border-top: 1px solid #4A4A4A; margin-top: 40px; }
+
+    body {
+      background-color: var(--oscuro);
+      color: var(--chantilly);
+      font-family: 'Share Tech Mono', monospace;
+      min-height: 100vh;
+      background-image:
+        linear-gradient(rgba(184, 157, 138, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(184, 157, 138, 0.08) 1px, transparent 1px);
+      background-size: 45px 45px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .top-hazard {
+      height: 8px;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--coral),
+        var(--coral) 14px,
+        var(--negro-hud) 14px,
+        var(--negro-hud) 28px
+      );
+    }
+
+    header {
+      background-color: var(--carbon);
+      border-bottom: 3px solid var(--coral);
+      padding: 14px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 6px 25px rgba(0,0,0,0.45);
+    }
+
+    .brand {
+      font-family: 'Oswald', sans-serif;
+      font-size: 26px;
+      letter-spacing: 2px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand .badge {
+      background: var(--coral);
+      color: #fff;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      padding: 3px 8px;
+      letter-spacing: 1px;
+    }
+
+    .telemetry {
+      display: flex;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--lavender);
+    }
+
+    .telemetry span strong { color: var(--coral); }
+
+    .container {
+      max-width: 1080px;
+      margin: 34px auto;
+      padding: 0 20px;
+    }
+
+    .magi-cluster {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .magi-node {
+      background: var(--negro-hud);
+      border: 1px solid var(--topo);
+      border-top: 4px solid var(--coral);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+    }
+
+    .magi-node .id { font-size: 11px; color: var(--lavender); }
+    .magi-node .name { font-family: 'Oswald', sans-serif; font-size: 22px; letter-spacing: 1.5px; }
+    .magi-node .sync {
+      font-size: 12px;
+      color: var(--verde-ok);
+      border: 1px solid var(--verde-ok);
+      padding: 2px 8px;
+      animation: blink 2.2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--carbon) 0%, #383838 100%);
+      border: 2px solid var(--topo);
+      border-left: 8px solid var(--coral);
+      padding: 38px;
+      margin-bottom: 28px;
+      position: relative;
+      clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
+      box-shadow: 0 18px 45px rgba(0,0,0,0.55);
+    }
+
+    .sys-code {
+      color: var(--lavender);
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 52px;
+      line-height: 1.05;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: var(--coral);
+      font-size: 15px;
+      margin-bottom: 24px;
+      letter-spacing: 1px;
+    }
+
+    .sync-bar-wrap {
+      background: var(--negro-hud);
+      border: 1px solid var(--topo);
+      padding: 12px 16px;
+      margin-bottom: 26px;
+      max-width: 620px;
+    }
+
+    .sync-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--lavender);
+      margin-bottom: 6px;
+    }
+
+    .sync-bar {
+      height: 10px;
+      background: #111;
+      border: 1px solid var(--chantilly);
+      padding: 1px;
+    }
+
+    .sync-fill {
+      height: 100%;
+      width: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--coral),
+        var(--coral) 12px,
+        #ff9e7a 12px,
+        #ff9e7a 14px
+      );
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .btn-download {
+      display: inline-block;
+      background-color: var(--coral);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-family: 'Oswald', sans-serif;
+      font-size: 20px;
+      letter-spacing: 1.5px;
+      padding: 15px 34px;
+      border: 2px solid var(--chantilly);
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      transition: all 0.2s ease;
+    }
+
+    .btn-download:hover {
+      background-color: #ff6e3b;
+      transform: translateY(-2px);
+      box-shadow: 0 0 22px rgba(255, 133, 89, 0.65);
+    }
+
+    .pkg-meta {
+      font-size: 12.5px;
+      color: var(--chantilly);
+      background: var(--negro-hud);
+      padding: 10px 14px;
+      border-left: 3px solid var(--lavender);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background-color: var(--carbon);
+      border: 1px solid var(--topo);
+      border-top: 4px solid var(--coral);
+      padding: 24px;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+    }
+
+    .card h3 {
+      font-family: 'Oswald', sans-serif;
+      color: var(--lavender);
+      font-size: 19px;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(184, 157, 138, 0.3);
+      padding-bottom: 6px;
+    }
+
+    .card ul { list-style: none; }
+    .card li {
+      font-size: 13.5px;
+      margin-bottom: 8px;
+      padding-left: 16px;
+      position: relative;
+    }
+    .card li::before {
+      content: "▸";
+      color: var(--coral);
+      position: absolute;
+      left: 0;
+    }
+
+    .spec-box {
+      background: var(--negro-hud);
+      border: 1px solid var(--topo);
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    footer {
+      margin-top: 44px;
+      background: var(--negro-hud);
+      border-top: 2px solid var(--coral);
+      padding: 18px 24px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--topo);
+    }
+
+    @media (max-width: 720px) {
+      .magi-cluster { grid-template-columns: 1fr; }
+      h1 { font-size: 38px; }
+    }
   </style>
 </head>
 <body>
+  <div class="top-hazard"></div>
+
   <header>
-    <div class="brand">MAGI <span>//</span> SISTEMANOTES v1.0</div>
-    <div class="status">IESTP JULIO CÉSAR TELLO • DSI</div>
+    <div class="brand">
+      <span class="badge">NERV // MAGI</span>
+      SISTEMANOTES v1.0
+    </div>
+    <div class="telemetry">
+      <span>INSTITUCIÓN: <strong>IESTP JULIO CÉSAR TELLO</strong></span>
+      <span>CARRERA: <strong>DSI</strong></span>
+      <span>RELOJ: <strong id="reloj">--:--:--</strong></span>
+    </div>
   </header>
 
   <div class="container">
-    <div class="hero">
-      <div class="tag">SYS.ID: IESTP-JCT-DSI-2026 // TERMINAL DE DESCARGA OFICIAL</div>
-      <h1>SISTEMA INTEGRAL DE NOTAS</h1>
-      <div class="subtitle">ARQUITECTURA EN 4 CAPAS • C# .NET FRAMEWORK 4.8 • SQL SERVER • CRYSTAL REPORTS</div>
-      <a class="btn-download" href="SistemaNotes_Paquete.zip" download>⬇ DESCARGAR PAQUETE COMPLETO (.ZIP - 7.41 MB)</a>
+    <div class="magi-cluster">
+      <div class="magi-node">
+        <div>
+          <div class="id">SUBSISTEMA // MAGI-01</div>
+          <div class="name">MELCHIOR</div>
+        </div>
+        <div class="sync">ONLINE</div>
+      </div>
+      <div class="magi-node">
+        <div>
+          <div class="id">SUBSISTEMA // MAGI-02</div>
+          <div class="name">BALTHASAR</div>
+        </div>
+        <div class="sync">ONLINE</div>
+      </div>
+      <div class="magi-node">
+        <div>
+          <div class="id">SUBSISTEMA // MAGI-03</div>
+          <div class="name">CASPER</div>
+        </div>
+        <div class="sync">ONLINE</div>
+      </div>
     </div>
+
+    <section class="hero">
+      <div class="sys-code">SYS.ID: IESTP-JCT-DSI-2026 // TERMINAL DE DESPLIEGUE DE SOFTWARE</div>
+      <h1>SISTEMA INTEGRAL DE CONTROL DE NOTAS</h1>
+      <div class="subtitle">ARQUITECTURA 4 CAPAS • C# .NET FRAMEWORK 4.8 • SQL SERVER • CRYSTAL REPORTS</div>
+
+      <div class="sync-bar-wrap">
+        <div class="sync-label">
+          <span>ESTADO DEL PAQUETE EJECUTABLE: VERIFICADO</span>
+          <span>SINCRONIZACIÓN: 100%</span>
+        </div>
+        <div class="sync-bar"><div class="sync-fill"></div></div>
+      </div>
+
+      <div class="actions">
+        <a class="btn-download" href="SistemaNotes_Paquete.zip" download>⬇ DESCARGAR SISTEMANOTES (.ZIP)</a>
+        <div class="pkg-meta">
+          ARCHIVO: <strong>SistemaNotes_Paquete.zip</strong> (7.41 MB)<br>
+          CONTIENE: Ejecutable + Script SQL (BdNotas) + Recursos HUD
+        </div>
+      </div>
+    </section>
 
     <div class="grid">
       <div class="card">
-        <h3>01 // MÓDULOS DEL SISTEMA</h3>
+        <h3>01 // MÓDULOS OPERATIVOS</h3>
         <ul>
-          <li>Mantenimiento de Alumnos, Docentes y Cursos</li>
-          <li>Programas de Estudio y Parámetros</li>
-          <li>Registro de Actas y Promedio Automático</li>
-          <li>Boleta de Notas e Informes Crystal Reports</li>
+          <li>Mantenimiento integral de Alumnos y Docentes</li>
+          <li>Gestión de Cursos y Programas de Estudio</li>
+          <li>Registro de Actas con cálculo automático</li>
+          <li>Boleta de Notas e Informes en Crystal Reports</li>
         </ul>
       </div>
 
       <div class="card">
-        <h3>02 // GUÍA DE INSTALACIÓN</h3>
+        <h3>02 // PROTOCOLO DE INSTALACIÓN</h3>
         <ul>
-          <li>Extraer el archivo ZIP descargado</li>
+          <li>Extraer el paquete <strong>SistemaNotes_Paquete.zip</strong></li>
           <li>Ejecutar <strong>SQLQuery1.sql</strong> en SQL Server</li>
-          <li>Instalar Runtime Crystal Reports (64 bits)</li>
-          <li>Ejecutar <strong>SistemaNotes.exe</strong></li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <h3>03 // SEGURIDAD Y ARQUITECTURA</h3>
-        <p>Acceso restringido mediante autenticación en base de datos:</p>
-        <div class="creds">
-          <strong>Estado:</strong> Terminal Encriptada<br>
-          <strong>Motor:</strong> SQL Server (BdNotas)<br>
-          <strong>Acceso:</strong> Solo personal autorizado
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <footer>
-    DESARROLLADO POR: ADRIAN STEPHANO RETIS CABANA — IESTP JULIO CÉSAR TELLO (2026)
-  </footer>
-</body>
-</html>
